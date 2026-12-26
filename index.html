@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capsule AI Desktop Bot — Premium Hardware Model</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #0a0e17;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: grab;
+    color: rgba(255,255,255,0.9);
+  }
+  
+  body:hover { cursor: grab; }
+  body:active { cursor: grabbing; }
+
+  /* ===================== TOP BAR ===================== */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 46px; z-index: 100;
+    background: rgba(10,14,23,0.92); border-bottom: 1px solid rgba(76,124,255,0.15);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; backdrop-filter: blur(12px);
+  }
+  
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .bot-icon-lg { font-size: 24px; filter: drop-shadow(0 0 8px rgba(76,124,255,0.5)); }
+  .title-text { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-shadow: 0 0 8px rgba(76,124,255,0.4); }
+  
+  .badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    color: #4c7cff; background: rgba(76,124,255,0.12);
+    padding: 3px 8px; border-radius: 10px; border: 1px solid rgba(76,124,255,0.2);
+  }
+
+  .swatches { display: flex; gap: 5px; align-items: center; margin-right: 12px; }
+  .swatch {
+    width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.2s;
+    box-shadow: 0 0 6px rgba(0,0,0,0.3);
+  }
+  .swatch:hover { transform: scale(1.15); }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 12px rgba(76,124,255,0.8); }
+
+  .tbtns { display: flex; gap: 5px; }
+  .tbtn {
+    padding: 5px 10px; font-size: 10px; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+    color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .tbtn:hover { background: rgba(76,124,255,0.2); color: #fff; border-color: rgba(76,124,255,0.3); }
+  .tbtn.active { background: rgba(76,124,255,0.3); border-color: #4c7cff; color: #fff; }
+
+  /* ===================== LEFT PANEL — SPECS ===================== */
+  .left-panel {
+    position: fixed; left: 8px; top: 52px; bottom: 72px; width: 190px; z-index: 99;
+    background: rgba(10,14,23,0.88); border: 1px solid rgba(76,124,255,0.12);
+    border-radius: 10px; padding: 12px; overflow-y: auto;
+    backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .bot-header { text-align: center; padding: 6px 0 8px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .bot-avatar { font-size: 36px; margin-bottom: 4px; filter: drop-shadow(0 0 14px rgba(76,124,255,0.4)); }
+  .bot-name { font-size: 11px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+  .bot-sub { font-size: 8px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  .ph {
+    font-size: 8px; font-weight: 700; color: #4c7cff; letter-spacing: 1px;
+    padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.04);
+    margin-top: 2px;
+  }
+
+  .sr { display: flex; justify-content: space-between; font-size: 9px; padding: 2px 0; }
+  .sl { color: rgba(255,255,255,0.4); }
+  .sv { color: #38d97e; }
+  .sv.neutral { color: rgba(255,255,255,0.6); }
+
+  /* ===================== RIGHT PANEL — CONTROLS ===================== */
+  .right-panel {
+    position: fixed; right: 8px; top: 52px; bottom: 72px; width: 170px; z-index: 99;
+    background: rgba(10,14,23,0.88); border: 1px solid rgba(76,124,255,0.12);
+    border-radius: 10px; padding: 12px; overflow-y: auto;
+    backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .dg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .dc {
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 7px; padding: 8px 4px; text-align: center; cursor: pointer;
+    transition: all 0.2s; min-height: 50px;
+  }
+  .dc:hover { background: rgba(76,124,255,0.15); border-color: rgba(76,124,255,0.3); transform: scale(0.97); }
+  .dc.on { background: rgba(76,124,255,0.18); border-color: rgba(76,124,255,0.45); }
+  .di { font-size: 17px; margin-bottom: 2px; }
+  .dn { font-size: 9px; color: rgba(255,255,255,0.7); }
+  .ds { font-size: 8px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .dc.on .ds { color: #38d97e; }
+
+  /* ===================== BOTTOM PANEL ===================== */
+  .bottom-panel {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    width: 300px; max-width: calc(100vw - 48px); z-index: 99;
+    background: rgba(10,14,23,0.88); border: 1px solid rgba(76,124,255,0.12);
+    border-radius: 10px; padding: 10px; backdrop-filter: blur(10px);
+  }
+
+  .bh {
+    font-size: 8px; font-weight: 700; color: #4c7cff; letter-spacing: 1px;
+    display: flex; justify-content: space-between; margin-bottom: 6px;
+  }
+  .bh-val { font-family: 'JetBrains Mono', monospace; color: rgba(255,255,255,0.4); }
+
+  /* ===================== QUICK ROTATE BUTTONS ===================== */
+  .quick-rotate {
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 4px; z-index: 99;
+  }
+
+  .qr-btn {
+    width: 30px; height: 30px; background: rgba(10,14,23,0.75); border: 1px solid rgba(76,124,255,0.18);
+    border-radius: 8px; color: #4c7cff; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .qr-btn:hover { background: rgba(76,124,255,0.3); border-color: rgba(76,124,255,0.35); }
+
+  /* ===================== INSTRUCTIONS BAR ===================== */
+  .instructions {
+    position: fixed; top: 48px; left: 50%; transform: translateX(-50%);
+    background: rgba(76,124,255,0.08); border: 1px solid rgba(76,124,255,0.25);
+    border-radius: 14px; padding: 5px 14px; font-size: 9px; color: #4c7cff;
+    z-index: 98; pointer-events: none; transition: opacity 0.6s; white-space: nowrap;
+  }
+
+  /* ===================== SCREEN FLASH OVERLAY ===================== */
+  .screen-flash {
+    position: fixed; inset: 0; background: rgba(76,124,255,0.04);
+    z-index: 97; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  }
+  .screen-flash.active { opacity: 1; }
+
+  /* ===================== LOADING SCREEN ===================== */
+  #loading {
+    position: fixed; inset: 0; background: #0a0e17; z-index: 9999;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+  }
+  .spinner {
+    width: 40px; height: 40px; border: 3px solid rgba(76,124,255,0.2);
+    border-top-color: #4c7cff; border-radius: 50%; animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ltxt { color: rgba(255,255,255,0.5); font-size: 12px; letter-spacing: 0.5px; }
+
+  /* ===================== CANVAS CONTAINER ===================== */
+  #cv-container {
+    position: fixed; top: 46px; left: 198px; right: 178px; bottom: 72px;
+    width: calc(100vw - 376px);
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div class="ltxt">Loading Capsule AI Bot Model...</div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="bot-icon-lg">✨</span>
+    <span class="title-text">CAPSULE AI BOT</span>
+    <span class="badge">ESP32-S3 • PREMIUM DESIGN</span>
+  </div>
+
+  <div style="display:flex;align-items:center;">
+    <div class="swatches">
+      <div class="swatch active" style="background:#e8ecf0;" onclick="setCaseColor(0xe8ecf0)"></div>
+      <div class="swatch" style="background:#1a1e24;" onclick="setCaseColor(0x1a1e24)"></div>
+      <div class="swatch" style="background:#ffb3c6;" onclick="setCaseColor(0xffb3c6)"></div>
+      <div class="swatch" style="background:#7dd3fc;" onclick="setCaseColor(0x7dd3fc)"></div>
+    </div>
+
+    <div class="tbtns">
+      <button class="tbtn" onclick="resetCamera()">🔄 Reset</button>
+      <button class="tbtn" id="autoBtn" onclick="toggleAutoRotate()">⚙️ Auto</button>
+      <button class="tbtn" id="wireBtn" onclick="toggleWireframe()">🔧 Wire</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTRUCTIONS -->
+<div class="instructions">🖱️ Left Click + Drag = Rotate &nbsp;|&nbsp; Scroll Wheel = Zoom &nbsp;|&nbsp; Right Click + Drag = Pan</div>
+
+<!-- SCREEN FLASH OVERLAY -->
+<div class="screen-flash" id="sflash"></div>
+
+<!-- LEFT PANEL: SPECS -->
+<div class="left-panel">
+  <div class="bot-header">
+    <div class="bot-avatar">🤖</div>
+    <div class="bot-name">CAPSULE AI</div>
+    <div class="bot-sub">ESP32-S3 • Premium Desktop Bot</div>
+  </div>
+
+  <div class="ph">DESIGN PHILOSOPHY</div>
+  <div class="sr"><span class="sl">Body Shape</span><span class="sv neutral">Rounded Pill / Capsule</span></div>
+  <div class="sr"><span class="sl">Screen Type</span><span class="sv neutral">0.96" OLED (128x64)</span></div>
+  <div class="sr"><span class="sl">Display</span><span class="sv neutral">OLED + LED Ring</span></div>
+  <div class="sr"><span class="sl">Controls</span><span class="sv neutral">Dial Knob + Touch</span></div>
+  <div class="sr"><span class="sl">Camera</span><span class="sv neutral">OV2640 (Top-Mounted)</span></div>
+  <div class="sr"><span class="sl">Base</span><span class="sv neutral">Integrated Rounded Base</span></div>
+
+  <div class="ph">DIMENSIONS</div>
+  <div class="sr"><span class="sl">Width</span><span class="sv neutral">58 mm</span></div>
+  <div class="sr"><span class="sl">Height</span><span class="sv neutral">64 mm</span></div>
+  <div class="sr"><span class="sl">Depth</span><span class="sv neutral">35 mm</span></div>
+  <div class="sr"><span class="sl">Weight</span><span class="sv neutral">78 g</span></div>
+
+  <div class="ph">SYSTEM STATUS</div>
+  <div class="sr"><span class="sl">Connection</span><span class="sv">● Connected</span></div>
+  <div class="sr"><span class="sl">WiFi Signal</span><span class="sv neutral">-38 dBm</span></div>
+  <div class="sr"><span class="sl">Flash Used</span><span class="sv neutral">62%</span></div>
+  <div class="sr"><span class="sl">Free RAM</span><span class="sv neutral">156 KB</span></div>
+</div>
+
+<!-- RIGHT PANEL: DEVICE CONTROLS -->
+<div class="right-panel">
+  <div class="ph">DEVICE CONTROLS</div>
+
+  <div class="dg">
+    <div class="dc on" data-d="lights" onclick="htoggle(this)">
+      <div class="di">💡</div><div class="dn">Lights</div>
+      <div class="ds" id="st-lights">On · 80%</div>
+    </div>
+    <div class="dc" data-d="fan" onclick="htoggle(this)">
+      <div class="di">🌀</div><div class="dn">Fan</div><div class="ds">Off</div>
+    </div>
+    <div class="dc on" data-d="ac" onclick="htoggle(this)">
+      <div class="di">❄️</div><div class="dn">AC</div><div class="ds">On · 24°</div>
+    </div>
+    <div class="dc" data-d="tv" onclick="htoggle(this)">
+      <div class="di">📺</div><div class="dn">TV</div><div class="ds">Off</div>
+    </div>
+    <div class="dc on" data-d="speaker" onclick="htoggle(this)">
+      <div class="di">🔊</div><div class="dn">Speaker</div>
+      <div class="ds" id="st-speaker">60%</div>
+    </div>
+    <div class="dc" data-d="camera" onclick="htoggle(this)">
+      <div class="di">📷</div><div class="dn">Camera</div><div class="ds">Off</div>
+    </div>
+  </div>
+
+  <div class="ph" style="margin-top:4px;">SCENES</div>
+  <div class="dg">
+    <div class="dc" onclick="hbot('Focus Mode')">
+      <div class="di">🎯</div><div class="dn">Focus</div>
+    </div>
+    <div class="dc" onclick="hbot('Movie Night')">
+      <div class="di">🎬</div><div class="dn">Movies</div>
+    </div>
+  </div>
+
+  <div class="ph" style="margin-top:4px;">HARDWARE</div>
+  <div class="sr"><span class="sl">Board Temp</span><span class="sv neutral">26 °C</span></div>
+  <div class="sr"><span class="sl">Uptime</span><span class="sv neutral">3h 42m</span></div>
+  <div class="sr"><span class="sl">Battery</span><span class="sv neutral">85%</span></div>
+  <div class="sr"><span class="sl">LED Ring</span><span class="sv">● Active</span></div>
+</div>
+
+<!-- BOTTOM PANEL: ACTIVITY FEED -->
+<div class="bottom-panel">
+  <div class="bh">
+    <span>ACTION LOG</span>
+    <span class="bh-val" id="actCount">0 actions</span>
+  </div>
+</div>
+
+<!-- QUICK ROTATE BUTTONS -->
+<div class="quick-rotate">
+  <button class="qr-btn" onclick="setAngle(-90)">◀</button>
+  <button class="qr-btn" onclick="resetCamera()">🏠</button>
+  <button class="qr-btn" onclick="setAngle(90)">▶</button>
+  <button class="qr-btn" onclick="zoomIn()">+</button>
+  <button class="qr-btn" onclick="zoomOut()">−</button>
+</div>
+
+<!-- 3D CANVAS CONTAINER -->
+<div id="cv-container"></div>
+
+<!-- THREE.JS CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+// =====================================================
+// THREE.JS SCENE SETUP — CAPSULE AI BOT
+// Rounded pill body, OLED screen, LED ring base
+// Physical dial knob, no external stand
+// =====================================================
+
+let scene, camera, renderer, controls;
+let botGroup, ledRingMesh, bodyMesh;
+let bodyMaterial, autoRotateEnabled = false, wireframeMode = false;
+let actionCount = 0, ledColorIndex = 0;
+const clock = new THREE.Clock();
+
+function initScene() {
+  // -- Scene --
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0e17);
+  scene.fog = new THREE.FogExp2(0x0a0e17, 0.035);
+
+  // -- Renderer --
+  const container = document.getElementById('cv-container');
+  const cW = container.clientWidth || (window.innerWidth - 380);
+  const cH = container.clientHeight || (window.innerHeight - 120);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(cW, cH);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.8;
+  container.appendChild(renderer.domElement);
+
+  // -- Camera --
+  camera = new THREE.PerspectiveCamera(35, cW / cH, 0.1, 100);
+  camera.position.set(3.5, 2.0, 4.5);
+
+  // -- Orbit Controls --
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.minDistance = 1.5;
+  controls.maxDistance = 10;
+  controls.target.set(0, -0.2, 0);
+  controls.autoRotateSpeed = 0.8;
+
+  // -- Lights --
+  setupLights();
+
+  // -- Environment (ground + grid) --
+  createEnvironment();
+
+  // -- Capsule AI Bot Model --
+  createCapsuleBot();
+
+  // -- Animation Loop --
+  animate();
+
+  // -- Hide Loading Screen --
+  setTimeout(() => {
+    const ld = document.getElementById('loading');
+    if (ld) { ld.style.opacity = '0'; setTimeout(() => ld.remove(), 600); }
+  }, 900);
+
+  // -- Fade Instructions --
+  setTimeout(() => {
+    const inst = document.querySelector('.instructions');
+    if (inst) inst.style.opacity = '0';
+  }, 7000);
+}
+
+function setupLights() {
+  // Ambient fill
+  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+  // Key light (warm from top-right-front)
+  const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.2);
+  keyLight.position.set(6, 8, 5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 2048;
+  keyLight.shadow.mapSize.height = 2048;
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 20;
+  keyLight.shadow.camera.left = -5;
+  keyLight.shadow.camera.right = 5;
+  keyLight.shadow.camera.top = 5;
+  keyLight.shadow.camera.bottom = -5;
+  scene.add(keyLight);
+
+  // Fill light (cool blue from left)
+  const fillLight = new THREE.DirectionalLight(0x4c7cff, 0.8);
+  fillLight.position.set(-6, 3, -2);
+  scene.add(fillLight);
+
+  // Rim/back light (pink-purple for premium feel)
+  const rimLight = new THREE.DirectionalLight(0xff8fb1, 0.5);
+  rimLight.position.set(0, 5, -7);
+  scene.add(rimLight);
+
+  // LED ring glow point light (color-changing)
+  const ledRingLight = new THREE.PointLight(0x4c7cff, 1.0, 4);
+  ledRingLight.position.set(0, -1.8, 0);
+  scene.add(ledRingLight);
+
+  // Screen glow (blue point light)
+  const screenLight = new THREE.PointLight(0x4c7cff, 0.6, 3);
+  screenLight.position.set(0, 0.2, 1.5);
+  scene.add(screenLight);
+}
+
+function createEnvironment() {
+  // Ground plane (dark)
+  const groundGeo = new THREE.PlaneGeometry(30, 30);
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x0a0e17, roughness: 0.95 });
+  const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+  groundMesh.rotation.x = -Math.PI / 2;
+  groundMesh.position.y = -2.0;
+  groundMesh.receiveShadow = true;
+  scene.add(groundMesh);
+
+  // Grid lines
+  const gridHelper = new THREE.GridHelper(30, 30, 0x1a2332, 0x0f1419);
+  gridHelper.position.y = -1.99;
+  scene.add(gridHelper);
+}
+
+// =====================================================
+// CAPSULE AI BOT MODEL — Rounded Pill Shape
+// Integrated base (no stand), OLED screen on front
+// LED ring at bottom, dial knob on top, camera hidden
+// =====================================================
+
+function createCapsuleBot() {
+  botGroup = new THREE.Group();
+
+  // ---- INTEGRATED BASE (rounded disc, no external stand) ----
+  // The body sits directly on its own base
+  const baseGeo = new THREE.CylinderGeometry(0.55, 0.62, 0.06, 32);
+  const baseMat = new THREE.MeshStandardMaterial({ 
+    color: 0x1a1e24, roughness: 0.5, metalness: 0.3 
+  });
+  const baseMesh = new THREE.Mesh(baseGeo, baseMat.clone());
+  baseMesh.position.y = -1.7;
+  baseMesh.castShadow = true;
+  baseMesh.receiveShadow = true;
+  botGroup.add(baseMesh);
+
+  // Base rim (silver trim ring)
+  const baseRimGeo = new THREE.TorusGeometry(0.58, 0.015, 8, 32);
+  const baseRimMat = new THREE.MeshStandardMaterial({ 
+    color: 0x4a4e56, roughness: 0.3, metalness: 0.5 
+  });
+  const baseRimMesh = new THREE.Mesh(baseRimGeo, baseRimMat);
+  baseRimMesh.rotation.x = Math.PI / 2;
+  baseRimMesh.position.y = -1.67;
+  botGroup.add(baseRimMesh);
+
+  // Base top surface (slightly raised disc for body to sit on)
+  const baseTopGeo = new THREE.CylinderGeometry(0.48, 0.52, 0.03, 32);
+  const baseTopMat = new THREE.MeshStandardMaterial({ 
+    color: 0x2a2e36, roughness: 0.4, metalness: 0.2 
+  });
+  const baseTopMesh = new THREE.Mesh(baseTopGeo, baseTopMat.clone());
+  baseTopMesh.position.y = -1.64;
+  baseTopMesh.receiveShadow = true;
+  botGroup.add(baseTopMesh);
+
+  // ---- BODY — Rounded Pill / Capsule Shape ----
+  // The body is a capsule (rounded rectangle) — much more organic than a cube
+  
+  const bodyWidth = 0.5;   // half-width
+  const bodyHeight = 0.6;  // total height of the pill
+  const bodyDepth = 0.35;  // half-depth
+
+  // Create capsule geometry manually using a merged approach:
+  // Top hemisphere + Main body (cylinder) + Bottom hemisphere
+  
+  // We'll use LatheGeometry to create the rounded pill shape
+  const points = [];
+  const segments = 16;
+  for (let i = 0; i <= segments / 2; i++) {
+    const angle = (Math.PI * i) / (segments / 2);
+    let x, y;
+    if (angle < Math.PI / 2) {
+      // Bottom hemisphere curve
+      x = bodyWidth * Math.sin(angle);
+      y = -bodyHeight / 2 + bodyWidth * (1 - Math.cos(angle));
+    } else if (angle > Math.PI / 2) {
+      // Top hemisphere curve
+      const topAngle = angle - Math.PI / 2;
+      x = bodyWidth * Math.cos(topAngle);
+      y = bodyHeight / 2 - bodyWidth * (1 - Math.sin(topAngle));
+    } else {
+      // Middle section (flat)
+      x = bodyWidth;
+      y = 0;
+    }
+    points.push(new THREE.Vector2(Math.max(x, 0.001), y));
+  }
+  
+  // Actually, let's use a simpler approach: capsule via LatheGeometry with correct profile
+  const capsulePoints = [
+    new THREE.Vector3(0, -bodyHeight / 2 - bodyWidth),   // bottom tip
+    new THREE.Vector3(bodyWidth * 0.5, -bodyHeight / 2 - bodyWidth * 0.75),
+    new THREE.Vector3(bodyWidth * 0.8, -bodyHeight / 2 - bodyWidth * 0.3),
+    new THREE.Vector3(bodyWidth, -bodyHeight / 2),
+    new THREE.Vector3(bodyWidth, bodyHeight / 2),
+    new THREE.Vector3(bodyWidth * 0.8, bodyHeight / 2 + bodyWidth * 0.3),
+    new THREE.Vector3(bodyWidth * 0.5, bodyHeight / 2 + bodyWidth * 0.75),
+    new THREE.Vector3(0, bodyHeight / 2 + bodyWidth),      // top tip
+  ];
+
+  // Actually the simplest approach for a pill shape in Three.js:
+  // Use ExtrudeGeometry with a rounded rectangle path
+  const pillShape = new THREE.Shape();
+  const rw = bodyWidth;     // half-width
+  const rh = bodyHeight / 2; // half-height
+  const rad = bodyWidth * 0.35; // corner radius
+  
+  pillShape.moveTo(-rw + rad, -rh);
+  pillShape.lineTo(rw - rad, -rh);
+  pillShape.quadraticCurveTo(rw, -rh, rw, -rh + rad);
+  pillShape.lineTo(rw, rh - rad);
+  pillShape.quadraticCurveTo(rw, rh, rw - rad, rh);
+  pillShape.lineTo(-rw + rad, rh);
+  pillShape.quadraticCurveTo(-rw, rh, -rw, rh - rad);
+  pillShape.lineTo(-rw, -rh + rad);
+  pillShape.quadraticCurveTo(-rw, -rh, -rw + rad, -rh);
+
+  const extrudeSettings = { depth: bodyDepth * 2, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4 };
+  const pillGeo = new THREE.ExtrudeGeometry(pillShape, extrudeSettings);
+  pillGeo.center();
+  
+  bodyMaterial = new THREE.MeshStandardMaterial({
+    color: 0xe8ecf0, roughness: 0.35, metalness: 0.02
+  });
+  
+  const pillMesh = new THREE.Mesh(pillGeo, bodyMaterial.clone());
+  pillMesh.rotation.x = Math.PI / 2; // orient correctly
+  pillMesh.position.y = -0.6;
+  pillMesh.castShadow = true;
+  pillMesh.receiveShadow = true;
+  botGroup.add(pillMesh);
+  
+  bodyMesh = pillMesh;
+
+  // Edge definition lines for the rounded shape
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0xcfd3d9, transparent: true, opacity: 0.2 });
+  const edgeGeo = new THREE.EdgesGeometry(pillGeo, 15); // FLAT_SHADED
+  botGroup.add(new THREE.LineSegments(edgeGeo, edgeMat));
+
+  // ---- FRONT FACE — OLED Screen ----
+  createFrontFace();
+
+  // ---- BACK FACE ----
+  createBackFace();
+
+  // ---- LEFT SIDE ----
+  createLeftSide();
+
+  // ---- RIGHT SIDE ----
+  createRightSide();
+
+  // ---- TOP SURFACE ----
+  createTopSurface();
+
+  // ---- LED RING (at the base, around the pill) ----
+  createLedRing();
+
+  scene.add(botGroup);
+}
+
+// =====================================================
+// FRONT FACE — OLED Screen + Dial Knob
+// OLED display showing robot expressions (eyes + mouth)
+// Physical dial knob for interaction
+// =====================================================
+
+function createFrontFace() {
+  // -- Draw OLED screen UI to canvas ----
+  const screenCanvas = document.createElement('canvas');
+  screenCanvas.width = 1024;
+  screenCanvas.height = 640;
+  drawOledScreen(screenCanvas.getContext('2d'), 1024, 640);
+
+  // OLED screen texture (high quality)
+  const screenTexture = new THREE.CanvasTexture(screenCanvas);
+  screenTexture.minFilter = THREE.LinearMipmapLinearFilter;
+  screenTexture.magFilter = THREE.LinearFilter;
+
+  // Screen display surface (OLED — small, embedded)
+  const screenGeo = new THREE.PlaneGeometry(0.35, 0.22);
+  const screenMat = new THREE.MeshBasicMaterial({ 
+    map: screenTexture, transparent: true 
+  });
+  const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+  screenMesh.position.set(0, -0.1, 0.351);
+  botGroup.add(screenMesh);
+
+  // Screen bezel/frame (raised edge)
+  const bezelGeo = new THREE.BoxGeometry(0.42, 0.3, 0.015);
+  const bezelMat = new THREE.MeshStandardMaterial({ 
+    color: 0x0a0e14, roughness: 0.3, metalness: 0.2 
+  });
+  const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
+  bezelMesh.position.set(0, -0.1, 0.358);
+  botGroup.add(bezelMesh);
+
+  // Screen edge highlight (thin white line around the OLED)
+  const screenHighlightCanvas = document.createElement('canvas');
+  screenHighlightCanvas.width = 64; screenHighlightCanvas.height = 64;
+  const shCtx = screenHighlightCanvas.getContext('2d');
+  shCtx.strokeStyle = 'rgba(255,255,255,0.3)';
+  shCtx.lineWidth = 2;
+  shCtx.strokeRect(1, 1, 62, 62);
+  const shTex = new THREE.CanvasTexture(screenHighlightCanvas);
+  
+  // -- Dial Knob (physical rotary encoder on top-front of body) ----
+  // The dial knob replaces the physical buttons from M5StackChan
+  const dialGroup = new THREE.Group();
+
+  // Dial base (cylindrical, slightly raised)
+  const dialBaseGeo = new THREE.CylinderGeometry(0.06, 0.07, 0.04, 16);
+  const dialMat = new THREE.MeshStandardMaterial({ 
+    color: 0x2a2e36, roughness: 0.3, metalness: 0.6 
+  });
+  const dialBaseMesh = new THREE.Mesh(dialBaseGeo, dialMat.clone());
+  dialBaseMesh.position.set(0, 0.55, 0.32);
+  botGroup.add(dialBaseMesh);
+
+  // Dial top (silver/gray, with grip rings)
+  const dialTopGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.02, 16);
+  const dialTopMat = new THREE.MeshStandardMaterial({ 
+    color: 0x4a4e56, roughness: 0.2, metalness: 0.7 
+  });
+  const dialTopMesh = new THREE.Mesh(dialTopGeo, dialTopMat.clone());
+  dialTopMesh.position.set(0, 0.59, 0.32);
+  botGroup.add(dialTopMesh);
+
+  // Dial grip lines (circumferential ridges)
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 * i) / 8;
+    const gripGeo = new THREE.BoxGeometry(0.005, 0.035, 0.01);
+    const gripMat = new THREE.MeshStandardMaterial({ 
+      color: 0x1a1e24, roughness: 0.5, metalness: 0.4 
+    });
+    const gripMesh = new THREE.Mesh(gripGeo, gripMat.clone());
+    gripMesh.position.set(
+      Math.cos(angle) * 0.06,
+      0.57,
+      0.32 + Math.sin(angle) * 0.06
+    );
+    gripMesh.rotation.y = -angle;
+    botGroup.add(gripMesh);
+  }
+
+  // Dial center LED (color-changing indicator)
+  const dialLedGeo = new THREE.CircleGeometry(0.015, 12);
+  const dialLedMat = new THREE.MeshStandardMaterial({ 
+    color: 0x4c7cff, emissive: 0x4c7cff, emissiveIntensity: 1.0, roughness: 0.3 
+  });
+  const dialLedMesh = new THREE.Mesh(dialLedGeo, dialLedMat.clone());
+  dialLedMesh.rotation.x = -Math.PI / 2;
+  dialLedMesh.position.set(0, 0.61, 0.32);
+  botGroup.add(dialLedMesh);
+  
+  // Save reference for animation
+  botGroup.userData.dialLedMat = dialLedMat;
+
+  // -- Speaker grille (right side of body) ----
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 3; col++) {
+      const holeGeo = new THREE.CircleGeometry(0.008, 6);
+      const holeMat = new THREE.MeshStandardMaterial({ 
+        color: 0x1a1e24, roughness: 0.9 
+      });
+      const holeMesh = new THREE.Mesh(holeGeo, holeMat);
+      holeMesh.position.set(0.32 + col * 0.02, -0.5 + row * 0.04, 0.351);
+      botGroup.add(holeMesh);
+    }
+  }
+
+  // -- Camera module (small circle on left side of front face) ----
+  const camGeo = new THREE.CircleGeometry(0.025, 16);
+  const camMat = new THREE.MeshStandardMaterial({ 
+    color: 0x1a1e24, roughness: 0.2, metalness: 0.8 
+  });
+  const camMesh = new THREE.Mesh(camGeo, camMat.clone());
+  camMesh.position.set(-0.3, 0.3, 0.351);
+  botGroup.add(camMesh);
+
+  // Camera glass (reflective blue dot)
+  const camGlassGeo = new THREE.CircleGeometry(0.02, 16);
+  const camGlassMat = new THREE.MeshStandardMaterial({ 
+    color: 0x0a0e14, roughness: 0.05, metalness: 0.95 
+  });
+  const camGlassMesh = new THREE.Mesh(camGlassGeo, camGlassMat.clone());
+  camGlassMesh.position.set(-0.3, 0.3, 0.36);
+  botGroup.add(camGlassMesh);
+
+  // Camera LED (tiny red indicator near lens)
+  const camLedGeo = new THREE.CircleGeometry(0.008, 8);
+  const camLedMat = new THREE.MeshStandardMaterial({ 
+    color: 0xff3333, emissive: 0xff3333, emissiveIntensity: 0.5 
+  });
+  const camLedMesh = new THREE.Mesh(camLedGeo, camLedMat);
+  camLedMesh.position.set(-0.26, 0.28, 0.361);
+  botGroup.add(camLedMesh);
+
+  // -- Brand mark on body (small text below screen) ----
+  const brandCanvas = document.createElement('canvas');
+  brandCanvas.width = 512; brandCanvas.height = 64;
+  const bCtx = brandCanvas.getContext('2d');
+  bCtx.fillStyle = 'rgba(0,0,0,0.3)';
+  bCtx.fillRect(0, 0, 512, 64);
+  bCtx.fillStyle = 'rgba(255,255,255,0.4)';
+  bCtx.font = 'bold 24px Inter, system-ui, sans-serif';
+  bCtx.textAlign = 'center';
+  bCtx.fillText('CAPSULE AI', 256, 38);
+
+  const brandTex = new THREE.CanvasTexture(brandCanvas);
+  const brandMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.25, 0.04),
+    new THREE.MeshBasicMaterial({ map: brandTex, transparent: true })
+  );
+  brandMesh.position.set(0, -0.38, 0.351);
+  botGroup.add(brandMesh);
+
+  // -- Micro-SD card slot (tiny on the right side of front face) ----
+  const sdSlotGeo = new THREE.BoxGeometry(0.02, 0.04, 0.015);
+  const sdSlotMat = new THREE.MeshStandardMaterial({ 
+    color: 0x3a3e46, roughness: 0.6, metalness: 0.4 
+  });
+  const sdSlotMesh = new THREE.Mesh(sdSlotGeo, sdSlotMat.clone());
+  sdSlotMesh.position.set(0.28, -0.7, 0.351);
+  botGroup.add(sdSlotMesh);
+
+  // -- USB-C port (bottom edge of body) ----
+  const usbCGeo = new THREE.BoxGeometry(0.06, 0.02, 0.015);
+  const usbCMat = new THREE.MeshStandardMaterial({ 
+    color: 0x3a3e46, roughness: 0.6, metalness: 0.4 
+  });
+  const usbCMesh = new THREE.Mesh(usbCGeo, usbCMat.clone());
+  usbCMesh.position.set(0, -1.2, 0.351);
+  botGroup.add(usbCMesh);
+
+  // USB-C label (tiny text below port)
+  const usbLabelCanvas = document.createElement('canvas');
+  usbLabelCanvas.width = 64; usbLabelCanvas.height = 24;
+  const ulCtx = usbLabelCanvas.getContext('2d');
+  ulCtx.fillStyle = 'rgba(0,0,0,0.3)';
+  ulCtx.fillRect(0, 0, 64, 24);
+  ulCtx.fillStyle = 'rgba(255,255,255,0.3)';
+  ulCtx.font = 'bold 10px monospace';
+  ulCtx.textAlign = 'center';
+  ulCtx.fillText('USB-C', 32, 15);
+
+  const usbLabelTex = new THREE.CanvasTexture(usbLabelCanvas);
+  const usbLabelMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.1, 0.04),
+    new THREE.MeshBasicMaterial({ map: usbLabelTex, transparent: true })
+  );
+  usbLabelMesh.position.set(0, -1.28, 0.351);
+  botGroup.add(usbLabelMesh);
+}
+
+// =====================================================
+// DRAW OLED SCREEN UI — Robot Face + Controls
+// Small but expressive: eyes and mouth on black OLED
+// Device control cards below the face
+// =====================================================
+
+function drawOledScreen(ctx, w, h) {
+  // -- Black OLED background (pure black for true OLED) ----
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, w, h);
+
+  // -- Center: Robot face on OLED (eyes + mouth) ----
+  ctx.textAlign = 'center';
+
+  // Eyes (two dots with blink animation possible)
+  const eyeY = h * 0.35;
+  ctx.fillStyle = '#4c7cff';
+  
+  // Left eye
+  ctx.shadowColor = '#4c7cff';
+  ctx.shadowBlur = 15;
+  ctx.beginPath();
+  ctx.arc(w * 0.42, eyeY, w * 0.035, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Right eye
+  ctx.beginPath();
+  ctx.arc(w * 0.58, eyeY, w * 0.035, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Mouth (curved line for smile)
+  ctx.strokeStyle = '#4c7cff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(w / 2, eyeY + h * 0.25, w * 0.12, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.stroke();
+
+  // Status text below face
+  ctx.fillStyle = '#4c7cff';
+  ctx.font = 'bold 28px Inter, system-ui, sans-serif';
+  ctx.fillText('Standing By', w / 2, h * 0.65);
+
+  // -- Device control cards row (below the face) ----
+  const devices = [
+    { icon: '💡', name: 'Lights', on: true },
+    { icon: '🌀', name: 'Fan', on: false },
+    { icon: '❄️', name: 'AC', on: false }
+  ];
+
+  devices.forEach((dev, idx) => {
+    const cardW = w * 0.2;
+    const cardH = h * 0.35;
+    const xPos = (w - devices.length * cardW - (devices.length - 1) * 20) / 2 + idx * (cardW + 20);
+    const yPos = h * 0.75;
+
+    // Card background
+    ctx.fillStyle = dev.on ? 'rgba(76,124,255,0.15)' : 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.roundRect(xPos, yPos, cardW, cardH, 12);
+    ctx.fill();
+
+    // Card border
+    ctx.strokeStyle = dev.on ? 'rgba(76,124,255,0.4)' : 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(xPos, yPos, cardW, cardH, 12);
+    ctx.stroke();
+
+    // Icon (large emoji)
+    ctx.font = '40px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(dev.icon, xPos + cardW / 2, yPos + cardH * 0.45);
+
+    // Device name and state
+    ctx.fillStyle = dev.on ? '#4c7cff' : 'rgba(255,255,255,0.5)';
+    ctx.font = 'bold 16px Inter, system-ui, sans-serif';
+    ctx.fillText(dev.name, xPos + cardW / 2, yPos + cardH - 15);
+
+    // On indicator dot
+    if (dev.on) {
+      ctx.fillStyle = '#38d97e';
+      ctx.beginPath();
+      ctx.arc(xPos + cardW - 20, yPos + 20, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // -- Bottom bar (small text) ----
+  const bottomGrad = ctx.createLinearGradient(0, h - 40, 0, h);
+  bottomGrad.addColorStop(0, 'transparent');
+  bottomGrad.addColorStop(1, 'rgba(0,0,0,0.8)');
+  ctx.fillStyle = bottomGrad;
+  ctx.fillRect(0, h - 40, w, 40);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.font = '16px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ESP32-S3 • OLED + LED Ring', w / 2, h - 14);
+
+  // -- Decorative elements (circuit traces in background) ----
+  ctx.strokeStyle = 'rgba(76,124,255,0.06)';
+  ctx.lineWidth = 2;
+  for (let t = 0; t < 3; t++) {
+    const sx = Math.random() * w;
+    const sy = Math.random() * h;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + 80, sy);
+    ctx.lineTo(sx + 80, sy + 40);
+    ctx.stroke();
+    
+    ctx.fillStyle = 'rgba(76,124,255,0.1)';
+    ctx.beginPath();
+    ctx.arc(sx + 80, sy + 40, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// =====================================================
+// BACK FACE — Speaker grille, USB-C, SD Slot, Label
+// =====================================================
+
+function createBackFace() {
+  // -- Main back panel (slightly recessed area) ----
+  const backPanelGeo = new THREE.PlaneGeometry(0.4, 1.0);
+  const backPanelMat = new THREE.MeshStandardMaterial({ 
+    color: 0xd8dce2, roughness: 0.35, metalness: 0.02 
+  });
+  const backPanelMesh = new THREE.Mesh(backPanelGeo, backPanelMat.clone());
+  backPanelMesh.position.set(0, -0.6, -0.351);
+  backPanelMesh.rotation.y = Math.PI;
+  botGroup.add(backPanelMesh);
+
+  // -- Product label (center of back) ----
+  const labelCanvas = document.createElement('canvas');
+  labelCanvas.width = 256; labelCanvas.height = 128;
+  const lblCtx = labelCanvas.getContext('2d');
+  lblCtx.fillStyle = 'rgba(0,0,0,0.3)';
+  lblCtx.fillRect(0, 0, 256, 128);
+  lblCtx.fillStyle = 'rgba(255,255,255,0.4)';
+  lblCtx.font = 'bold 18px monospace';
+  lblCtx.textAlign = 'center';
+  lblCtx.fillText('CAPSULE AI', 128, 40);
+  lblCtx.font = '12px monospace';
+  lblCtx.fillText('ESP32-S3 • SN:2025-XXXX', 128, 65);
+  lblCtx.fillText('Designed with ❤️', 128, 90);
+
+  const labelTex = new THREE.CanvasTexture(labelCanvas);
+  const labelMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.3, 0.15),
+    new THREE.MeshBasicMaterial({ map: labelTex, transparent: true })
+  );
+  labelMesh.position.set(0, -0.4, -0.356);
+  labelMesh.rotation.y = Math.PI;
+  botGroup.add(labelMesh);
+
+  // -- Speaker grille (back) ----
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 4; col++) {
+      const holeGeo = new THREE.CircleGeometry(0.008, 6);
+      const holeMat = new THREE.MeshStandardMaterial({ 
+        color: 0x1a1e24, roughness: 0.9 
+      });
+      const holeMesh = new THREE.Mesh(holeGeo, holeMat);
+      holeMesh.position.set(-0.15 + col * 0.1, -0.8 + row * 0.03, -0.356);
+      holeMesh.rotation.y = Math.PI;
+      botGroup.add(holeMesh);
+    }
+  }
+
+  // -- USB-C port (back bottom) ----
+  const usbCGeo = new THREE.BoxGeometry(0.06, 0.02, 0.015);
+  const usbCMat = new THREE.MeshStandardMaterial({ 
+    color: 0x3a3e46, roughness: 0.6, metalness: 0.4 
+  });
+  const usbCMesh = new THREE.Mesh(usbCGeo, usbCMat.clone());
+  usbCMesh.position.set(0, -1.5, -0.356);
+  botGroup.add(usbCMesh);
+
+  // -- Micro-SD Card slot (back top-right) ----
+  const sdCardGeo = new THREE.BoxGeometry(0.04, 0.03, 0.015);
+  const sdCardMat = new THREE.MeshStandardMaterial({ 
+    color: 0x2d3436, roughness: 0.6, metalness: 0.4 
+  });
+  const sdCardMesh = new THREE.Mesh(sdCardGeo, sdCardMat);
+  sdCardMesh.position.set(0.15, -0.3, -0.356);
+  botGroup.add(sdCardMesh);
+
+  // SD Card label (tiny text)
+  const sdLabelCanvas = document.createElement('canvas');
+  sdLabelCanvas.width = 64; sdLabelCanvas.height = 24;
+  const sdlCtx = sdLabelCanvas.getContext('2d');
+  sdlCtx.fillStyle = 'rgba(0,0,0,0.4)';
+  sdlCtx.fillRect(0, 0, 64, 24);
+  sdlCtx.fillStyle = '#ffffff';
+  sdlCtx.font = 'bold 12px monospace';
+  sdlCtx.textAlign = 'center';
+  sdlCtx.fillText('SD', 32, 17);
+
+  const sdLabelTex = new THREE.CanvasTexture(sdLabelCanvas);
+  const sdLabelMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.08, 0.04),
+    new THREE.MeshBasicMaterial({ map: sdLabelTex, transparent: true })
+  );
+  sdLabelMesh.position.set(0.15, -0.2, -0.356);
+  sdLabelMesh.rotation.y = Math.PI;
+  botGroup.add(sdLabelMesh);
+}
+
+// =====================================================
+// LEFT SIDE — Camera details, GPIO pins
+// =====================================================
+
+function createLeftSide() {
+  // -- Side surface (plain with subtle branding) ----
+  const sideCanvas = document.createElement('canvas');
+  sideCanvas.width = 64; sideCanvas.height = 256;
+  const scCtx = sideCanvas.getContext('2d');
+  scCtx.fillStyle = 'rgba(0,0,0,0.1)';
+  scCtx.fillRect(0, 0, 64, 256);
+  
+  scCtx.save();
+  scCtx.translate(32, 128);
+  scCtx.rotate(-Math.PI / 2);
+  scCtx.fillStyle = 'rgba(255,255,255,0.15)';
+  scCtx.font = 'bold 14px monospace';
+  scCtx.textAlign = 'center';
+  scCtx.fillText('CAPSULE AI', 0, 5);
+  scCtx.restore();
+
+  const sideTex = new THREE.CanvasTexture(sideCanvas);
+  const sideMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.3, 1.0),
+    new THREE.MeshBasicMaterial({ map: sideTex, transparent: true })
+  );
+  sideMesh.rotation.y = -Math.PI / 2;
+  sideMesh.position.set(-0.356, -0.6, 0);
+  botGroup.add(sideMesh);
+
+  // -- GPIO pins (small rectangular contacts on left edge) ----
+  for (let pin = 0; pin < 6; pin++) {
+    const padGeo = new THREE.BoxGeometry(0.015, 0.03, 0.012);
+    const padMat = new THREE.MeshStandardMaterial({ 
+      color: 0xd4a04a, roughness: 0.3, metalness: 0.7 
+    });
+    const padMesh = new THREE.Mesh(padGeo, padMat.clone());
+    padMesh.position.set(-0.356, -0.8 + pin * 0.12, 0);
+    botGroup.add(padMesh);
+  }
+
+  // -- Camera module (on left side of front face) ----
+  const camGeo = new THREE.CylinderGeometry(0.02, 0.025, 0.04, 16);
+  const camMat = new THREE.MeshStandardMaterial({ 
+    color: 0x1a1e24, roughness: 0.2, metalness: 0.8 
+  });
+  const camMesh = new THREE.Mesh(camGeo, camMat.clone());
+  camMesh.rotation.x = Math.PI / 2;
+  camMesh.position.set(-0.356, -0.2, 0);
+  botGroup.add(camMesh);
+
+  // Camera glass (reflective)
+  const glassGeo = new THREE.CircleGeometry(0.018, 12);
+  const glassMat = new THREE.MeshStandardMaterial({ 
+    color: 0x0a0e14, roughness: 0.05, metalness: 0.95 
+  });
+  const glassMesh = new THREE.Mesh(glassGeo, glassMat.clone());
+  glassMesh.position.set(-0.366, -0.2, 0);
+  botGroup.add(glassMesh);
+}
+
+// =====================================================
+// RIGHT SIDE — USB-C port, LED details
+// =====================================================
+
+function createRightSide() {
+  // -- Side surface (plain with subtle branding) ----
+  const sideCanvas = document.createElement('canvas');
+  sideCanvas.width = 64; sideCanvas.height = 256;
+  const scCtx = sideCanvas.getContext('2d');
+  scCtx.fillStyle = 'rgba(0,0,0,0.1)';
+  scCtx.fillRect(0, 0, 64, 256);
+  
+  scCtx.save();
+  scCtx.translate(32, 128);
+  scCtx.rotate(-Math.PI / 2);
+  scCtx.fillStyle = 'rgba(255,255,255,0.15)';
+  scCtx.font = 'bold 14px monospace';
+  scCtx.textAlign = 'center';
+  scCtx.fillText('CAPSULE AI', 0, 5);
+  scCtx.restore();
+
+  const sideTex = new THREE.CanvasTexture(sideCanvas);
+  const sideMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.3, 1.0),
+    new THREE.MeshBasicMaterial({ map: sideTex, transparent: true })
+  );
+  sideMesh.rotation.y = Math.PI / 2;
+  sideMesh.position.set(0.356, -0.6, 0);
+  botGroup.add(sideMesh);
+
+  // -- USB-C port (right side, top) ----
+  const usbCGeo = new THREE.BoxGeometry(0.04, 0.02, 0.015);
+  const usbCMat = new THREE.MeshStandardMaterial({ 
+    color: 0x3a3e46, roughness: 0.6, metalness: 0.4 
+  });
+  const usbCMesh = new THREE.Mesh(usbCGeo, usbCMat.clone());
+  usbCMesh.position.set(0.356, -0.8, 0.15);
+  botGroup.add(usbCMesh);
+
+  // -- Microphone holes (array on right side) ----
+  for (let row = 0; row < 4; row++) {
+    const holeGeo = new THREE.CircleGeometry(0.008, 6);
+    const holeMat = new THREE.MeshStandardMaterial({ 
+      color: 0x1a1e24, roughness: 0.9 
+    });
+    const holeMesh = new THREE.Mesh(holeGeo, holeMat.clone());
+    holeMesh.rotation.y = Math.PI / 2;
+    holeMesh.position.set(0.356, -0.8 + row * 0.1, -0.15);
+    botGroup.add(holeMesh);
+  }
+
+  // -- Power button (small round on right side) ----
+  const powerBtnGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.015, 8);
+  const powerBtnMat = new THREE.MeshStandardMaterial({ 
+    color: 0x4c7cff, emissive: 0x4c7cff, emissiveIntensity: 0.3, roughness: 0.3 
+  });
+  const powerBtnMesh = new THREE.Mesh(powerBtnGeo, powerBtnMat.clone());
+  powerBtnMesh.rotation.y = Math.PI / 2;
+  powerBtnMesh.position.set(0.356, -0.3, -0.1);
+  botGroup.add(powerBtnMesh);
+
+  // Power button icon (tiny white dot)
+  const pwrIconGeo = new THREE.CircleGeometry(0.012, 8);
+  const pwrIconMat = new THREE.MeshStandardMaterial({ 
+    color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.5 
+  });
+  const pwrIconMesh = new THREE.Mesh(pwrIconGeo, pwrIconMat.clone());
+  pwrIconMesh.position.set(0.367, -0.3, -0.1);
+  botGroup.add(pwrIconMesh);
+}
+
+// =====================================================
+// TOP SURFACE — Camera (hidden), LED indicator, Branding
+// =====================================================
+
+function createTopSurface() {
+  // -- Camera module (on top surface of pill body) ----
+  const camBodyGeo = new THREE.CylinderGeometry(0.035, 0.04, 0.02, 16);
+  const camBodyMat = new THREE.MeshStandardMaterial({ 
+    color: 0x2a2e36, roughness: 0.3, metalness: 0.5 
+  });
+  const camBodyMesh = new THREE.Mesh(camBodyGeo, camBodyMat.clone());
+  camBodyMesh.position.set(0, -0.28, 0.3);
+  botGroup.add(camBodyMesh);
+
+  // Camera lens (black reflective circle on top)
+  const camLensGeo = new THREE.CircleGeometry(0.025, 16);
+  const camLensMat = new THREE.MeshStandardMaterial({ 
+    color: 0x0a0e14, roughness: 0.05, metalness: 0.95 
+  });
+  const camLensMesh = new THREE.Mesh(camLensGeo, camLensMat.clone());
+  camLensMesh.rotation.x = Math.PI / 2;
+  camLensMesh.position.set(0, -0.27, 0.3);
+  botGroup.add(camLensMesh);
+
+  // Camera LED (tiny blue indicator)
+  const camLedGeo = new THREE.CircleGeometry(0.01, 8);
+  const camLedMat = new THREE.MeshStandardMaterial({ 
+    color: 0x4c7cff, emissive: 0x4c7cff, emissiveIntensity: 0.5 
+  });
+  const camLedMesh = new THREE.Mesh(camLedGeo, camLedMat.clone());
+  camLedMesh.rotation.x = Math.PI / 2;
+  camLedMesh.position.set(0.03, -0.27, 0.3);
+  botGroup.add(camLedMesh);
+
+  // -- Micro-SD card slot (small on top) ----
+  const sdGeo = new THREE.BoxGeometry(0.04, 0.03, 0.015);
+  const sdMat = new THREE.MeshStandardMaterial({ 
+    color: 0x2d3436, roughness: 0.6, metalness: 0.4 
+  });
+  const sdMesh = new THREE.Mesh(sdGeo, sdMat.clone());
+  sdMesh.position.set(0.15, -0.29, 0.3);
+  botGroup.add(sdMesh);
+
+  // -- Brand mark (text on top surface) ----
+  const topCanvas = document.createElement('canvas');
+  topCanvas.width = 512; topCanvas.height = 64;
+  const tcCtx = topCanvas.getContext('2d');
+  tcCtx.fillStyle = 'rgba(0,0,0,0.3)';
+  tcCtx.fillRect(0, 0, 512, 64);
+  tcCtx.fillStyle = 'rgba(255,255,255,0.3)';
+  tcCtx.font = 'bold 16px monospace';
+  tcCtx.textAlign = 'center';
+  tcCtx.fillText('CAPSULE AI', 256, 40);
+
+  const topTex = new THREE.CanvasTexture(topCanvas);
+  const topMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.3, 0.06),
+    new THREE.MeshBasicMaterial({ map: topTex, transparent: true })
+  );
+  topMesh.rotation.x = -Math.PI / 2;
+  topMesh.position.set(-0.1, -0.275, 0);
+  botGroup.add(topMesh);
+
+  // -- Antenna mark (small raised rectangle on back-top) ----
+  const antGeo = new THREE.BoxGeometry(0.15, 0.015, 0.04);
+  const antMat = new THREE.MeshStandardMaterial({ 
+    color: 0x7dd3fc, roughness: 0.5, metalness: 0.2 
+  });
+  const antMesh = new THREE.Mesh(antGeo, antMat.clone());
+  antMesh.position.set(0, -0.29, -0.2);
+  botGroup.add(antMesh);
+
+  // -- LED indicator (small green dot on top front) ----
+  const ledDotGeo = new THREE.CircleGeometry(0.015, 8);
+  const ledDotMat = new THREE.MeshStandardMaterial({ 
+    color: 0x38d97e, emissive: 0x38d97e, emissiveIntensity: 0.6 
+  });
+  const ledDotMesh = new THREE.Mesh(ledDotGeo, ledDotMat.clone());
+  ledDotMesh.rotation.x = -Math.PI / 2;
+  ledDotMesh.position.set(-0.15, -0.275, 0.3);
+  botGroup.add(ledDotMesh);
+
+  // Save reference for animation
+  botGroup.userData.topLedMat = ledDotMat;
+}
+
+// =====================================================
+// LED RING — At the base (around the capsule body)
+// Color-shifting LED ring at the bottom
+// This is much more premium than simple indicator LEDs
+// =====================================================
+
+function createLedRing() {
+  const ringColorIndex = [
+    new THREE.MeshStandardMaterial({ 
+      color: 0x4c7cff, emissive: 0x4c7cff, emissiveIntensity: 2.0, 
+      transparent: true, opacity: 0.8, roughness: 0.5 
+    }),
+    new THREE.MeshStandardMaterial({ 
+      color: 0xffb3c6, emissive: 0xffb3c6, emissiveIntensity: 2.0, 
+      transparent: true, opacity: 0.8, roughness: 0.5 
+    }),
+    new THREE.MeshStandardMaterial({ 
+      color: 0x38d97e, emissive: 0x38d97e, emissiveIntensity: 2.0, 
+      transparent: true, opacity: 0.8, roughness: 0.5 
+    }),
+    new THREE.MeshStandardMaterial({ 
+      color: 0xffc107, emissive: 0xffc107, emissiveIntensity: 2.0, 
+      transparent: true, opacity: 0.8, roughness: 0.5 
+    }),
+    new THREE.MeshStandardMaterial({ 
+      color: 0xb388ff, emissive: 0xb388ff, emissiveIntensity: 2.0, 
+      transparent: true, opacity: 0.8, roughness: 0.5 
+    })
+  ];
+
+  // Create LED ring geometry using a TorusGeometry (donut shape)
+  const ledRingGeo = new THREE.TorusGeometry(0.55, 0.025, 8, 32);
+  
+  // We'll use the first material initially and cycle through colors
+  ledRingMesh = new THREE.Mesh(ledRingGeo, ringColorIndex[0].clone());
+  ledRingMesh.rotation.x = Math.PI / 2;
+  ledRingMesh.position.y = -1.68;
+  botGroup.add(ledRingMesh);
+
+  // LED ring glow (larger, more transparent torus for ambient effect)
+  const ledGlowGeo = new THREE.TorusGeometry(0.55, 0.04, 8, 32);
+  const ledGlowMat = new THREE.MeshBasicMaterial({ 
+    color: 0x4c7cff, transparent: true, opacity: 0.15 
+  });
+  const ledGlowMesh = new THREE.Mesh(ledGlowGeo, ledGlowMat.clone());
+  ledGlowMesh.rotation.x = Math.PI / 2;
+  ledGlowMesh.position.y = -1.68;
+  botGroup.add(ledGlowMesh);
+  
+  botGroup.userData.glowMat = ledGlowMat;
+
+  // -- Base feet (4 small rubber bumpers) ----
+  const footPositions = [
+    { x: -0.4, z: -0.4 }, { x: 0.4, z: -0.4 },
+    { x: -0.4, z: 0.4 }, { x: 0.4, z: 0.4 }
+  ];
+  
+  footPositions.forEach(pos => {
+    const footGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.015, 12);
+    const footMat = new THREE.MeshStandardMaterial({ 
+      color: 0x1a1e24, roughness: 0.9, metalness: 0.0 
+    });
+    const footMesh = new THREE.Mesh(footGeo, footMat.clone());
+    footMesh.position.set(pos.x, -1.76, pos.z);
+    botGroup.add(footMesh);
+  });
+}
+
+// =====================================================
+// ANIMATION LOOP — LED Ring Color Shifting + Subtle Float
+// =====================================================
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const elapsed = clock.getElapsedTime();
+
+  // LED Ring color cycling (5 colors, slow transition)
+  if (ledRingMesh) {
+    const colorIndex = Math.floor((elapsed * 0.3) % 5);
+    const ringMats = ledRingMesh.material;
+    const colors = [0x4c7cff, 0xffb3c6, 0x38d97e, 0xffc107, 0xb388ff];
+    const color = new THREE.Color(colors[colorIndex]);
+    
+    // Smooth color interpolation between current and next color
+    if (ringMats.color) {
+      ringMats.color.lerp(color, 0.02);
+      ringMats.emissive.copy(ringMats.color);
+    }
+  }
+
+  // LED ring glow follows the same color
+  const glowMat = botGroup.userData.glowMat;
+  if (glowMat) {
+    const colors = [0x4c7cff, 0xffb3c6, 0x38d97e, 0xffc107, 0xb388ff];
+    const colorIndex = Math.floor((elapsed * 0.3) % 5);
+    const nextColorIndex = (colorIndex + 1) % 5;
+    const c1 = new THREE.Color(colors[colorIndex]);
+    const c2 = new THREE.Color(colors[nextColorIndex]);
+    const progress = (elapsed * 0.3) % 1;
+    glowMat.color.lerp(c1, 0.02);
+    if (Math.abs(progress - ((progress + 0.02) % 1)) > 0.95) {
+      // Transition color at the end of each cycle
+      glowMat.color.copy(c2);
+    }
+  }
+
+  // Top LED blinking (green power indicator)
+  const topLedMat = botGroup.userData.topLedMat;
+  if (topLedMat && topLedMat.emissiveIntensity !== undefined) {
+    const blinkSpeed = Math.sin(elapsed * 3);
+    topLedMat.emissiveIntensity = blinkSpeed > 0 ? 0.8 : 0.2;
+  }
+
+  // Dial knob LED (color-synced with base LED ring)
+  const dialLedMat = botGroup.userData.dialLedMat;
+  if (dialLedMat && dialLedMat.emissiveIntensity !== undefined) {
+    const colors = [0x4c7cff, 0xffb3c6, 0x38d97e, 0xffc107, 0xb388ff];
+    const colorIndex = Math.floor((elapsed * 0.3) % 5);
+    dialLedMat.color.setHex(colors[colorIndex]);
+    dialLedMat.emissive.copy(dialLedMat.color);
+    dialLedMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 2) * 0.3;
+  }
+
+  // Subtle floating animation (bot gently bobs up and down)
+  if (botGroup) {
+    botGroup.position.y = Math.sin(elapsed * 0.8) * 0.02;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// =====================================================
+// WINDOW RESIZE HANDLER
+// =====================================================
+
+window.addEventListener('resize', () => {
+  const container = document.getElementById('cv-container');
+  const w = container.clientWidth || (window.innerWidth - 380);
+  const h = container.clientHeight || (window.innerHeight - 120);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+// =====================================================
+// INTERACTIVE UI FUNCTIONS
+// =====================================================
+
+function htoggle(el) {
+  el.classList.toggle('on');
+  const devName = el.dataset.d.toLowerCase();
+  const isOn = el.classList.contains('on');
+  const stateEl = el.querySelector('.ds');
+
+  if (devName === 'lights') stateEl.textContent = isOn ? 'On · 80%' : 'Off';
+  else if (devName === 'speaker') stateEl.textContent = isOn ? '60%' : 'Muted';
+  else stateEl.textContent = isOn ? 'On' : 'Off';
+
+  actionCount++;
+  document.getElementById('actCount').textContent = actionCount + ' actions';
+
+  // Screen flash effect
+  const flash = document.getElementById('sflash');
+  flash.classList.add('active');
+  setTimeout(() => flash.classList.remove('active'), 300);
+
+  hfeedAdd(devName.charAt(0).toUpperCase() + devName.slice(1) + (isOn ? ' ON' : ' OFF'));
+}
+
+function hbot(cmd) {
+  actionCount++;
+  document.getElementById('actCount').textContent = actionCount + ' actions';
+
+  const flash = document.getElementById('sflash');
+  flash.classList.add('active');
+  setTimeout(() => flash.classList.remove('active'), 300);
+
+  hfeedAdd(cmd);
+}
+
+function hfeedAdd(text) {
+  const feedPanel = document.querySelector('.bottom-panel');
+  const item = document.createElement('div');
+  item.style.cssText = 'display:flex;align-items:center;gap:6px;padding:3px 8px;background:rgba(0,0,0,.2);border-radius:4px;font-size:9px;margin-bottom:3px';
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+
+  item.innerHTML = `
+    <div style="width:3px;height:3px;border-radius:50%;background:#4c7cff;flex-shrink:0"></div>
+    <span style="flex:1;color:rgba(255,255,255,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${text}</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(255,255,255,.3);flex-shrink:0">${timeStr}</span>
+  `;
+
+  feedPanel.insertBefore(item, feedPanel.children[1]);
+
+  // Keep max 10 items in feed
+  while (feedPanel.children.length > 11) {
+    feedPanel.removeChild(feedPanel.lastChild);
+  }
+}
+
+// Camera controls
+function resetCamera() {
+  camera.position.set(3.5, 2.0, 4.5);
+  controls.target.set(0, -0.2, 0);
+  controls.update();
+}
+
+function toggleAutoRotate() {
+  autoRotateEnabled = !autoRotateEnabled;
+  controls.autoRotate = autoRotateEnabled;
+  document.getElementById('autoBtn').classList.toggle('active', autoRotateEnabled);
+}
+
+function toggleWireframe() {
+  wireframeMode = !wireframeMode;
+
+  botGroup.traverse((child) => {
+    if (child.isMesh && child.material) {
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach((mat) => { mat.wireframe = wireframeMode; });
+    }
+  });
+
+  document.getElementById('wireBtn').classList.toggle('active', wireframeMode);
+}
+
+function setCaseColor(colorHex) {
+  bodyMesh.material.color.setHex(colorHex);
+
+  // Update swatches
+  document.querySelectorAll('.swatch').forEach((sw) => sw.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Quick rotate angles (presets)
+function setAngle(degrees) {
+  const rad = degrees * Math.PI / 180;
+  const radius = 5.0;
+  camera.position.x = Math.sin(rad) * radius;
+  camera.position.z = Math.cos(rad) * radius;
+  camera.position.y = 2.0;
+  controls.target.set(0, -0.2, 0);
+  controls.update();
+}
+
+function zoomIn() {
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  camera.position.addScaledVector(dir, -1.0);
+  controls.update();
+}
+
+function zoomOut() {
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  camera.position.addScaledVector(dir, 1.0);
+  controls.update();
+}
+
+// =====================================================
+// INITIALIZATION
+// =====================================================
+
+initScene();
+</script>
+</body>
+</html>
